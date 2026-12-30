@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Draw The Plan — a clean, zero-build infinite whiteboard studio with hand-drawn shapes, magnetic curved arrows, live 1:1 minimap, presentation slides, and vector SVG/PNG exports." />
+  <meta name="theme-color" content="#635bff" />
+  <meta property="og:title" content="Draw The Plan — Visual Whiteboard Studio" />
+  <meta property="og:description" content="Sketch diagrams, flowcharts, sticky notes, and slide presentations right in your browser. Zero build, instant auto-save, PNG/SVG/JSON export." />
+  <meta property="og:type" content="website" />
+  <title>Untitled — Draw The Plan</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23635bff'/%3E%3Cpath d='M9 22l2-7 9-9 4 4-9 9-6 3z' fill='white'/%3E%3C/svg%3E" />
+
+  <!-- Online Website Tech Stack: Tailwind CSS, Google Fonts (Patrick Hand & Inter), Pinned Tabler Icons v3.31.0 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/animations.css" />
+</head>
+<body data-board-theme="studio">
+  <!-- INFINITE CANVAS -->
+  <canvas id="mainCanvas"></canvas>
+
+  <!-- INLINE TEXT EDITOR -->
+  <textarea id="textEditor" class="hidden" spellcheck="false"></textarea>
+
+  <!-- EXIT ZEN MODE BUTTON -->
+  <button id="exitZenBtn" class="hidden fixed top-3 right-3 z-[85] ui-btn font-semibold text-sm">
+    <i class="ti ti-minimize btn-ico"></i> Exit Zen (Esc)
+  </button>
+
+  <!-- PREMIUM RESPONSIVE HEADER & SPATIAL FLOATING TOOL DOCK -->
+  <header class="chrome-ui top-bar-header">
+    <!-- LEFT PILL: Menu + File Name + Glowing Save Dot & Label (>=1200px) -->
+    <div class="top-bar-left panel dock-appear px-1.5 py-1.5 flex items-center gap-1.5">
+      <button id="btnMenu" class="ui-btn icon-only ghost" title="Workspace Menu">
+        <i class="ti ti-menu-2 text-[19px] btn-ico ico-pop"></i>
+      </button>
+      <div class="toolbar-divider !m-0"></div>
+      <input id="boardTitleInput" type="text" value="Untitled" aria-label="Board Name" title="Click to rename" />
+      <span class="save-dot" title="Auto-saved locally"></span>
+      <span id="saveStatus">Saved</span>
+    </div>
+
+    <!-- CENTER DOCK: Spacious Floating Tool Dock with Sliding Active Indicator & Scroll Chevrons -->
+    <nav class="top-bar-center dock-appear" aria-label="Drawing tools">
+      <div id="dockShell" class="dock-shell gap-1">
+        <button id="btnDockPrev" class="dock-scroll-btn prev" type="button" title="Scroll tools left" aria-label="Scroll tools left">
+          <i class="ti ti-chevron-left text-sm"></i>
+        </button>
+        <div id="mainToolbar" class="panel no-scrollbar">
+          <div id="toolIndicator" aria-hidden="true"></div>
+          <button class="tool-btn" data-tool="hand" title="Hand / Pan (H)"><i class="ti ti-hand-stop btn-ico ico-hand"></i><span class="kbd-hint">H</span></button>
+          <button class="tool-btn active" data-tool="select" title="Select (V / 1)"><i class="ti ti-pointer btn-ico ico-pop"></i><span class="kbd-hint">1</span></button>
+          <div class="toolbar-divider"></div>
+          <button class="tool-btn" data-tool="rectangle" title="Square / Rectangle (R / 2)"><i class="ti ti-square btn-ico ico-pop"></i><span class="kbd-hint">2</span></button>
+          <button class="tool-btn" data-tool="diamond" title="Diamond (D / 3)"><i class="ti ti-diamond btn-ico ico-diamond"></i><span class="kbd-hint">3</span></button>
+          <button class="tool-btn" data-tool="ellipse" title="Circle / Ellipse (O / 4)"><i class="ti ti-circle btn-ico ico-pop"></i><span class="kbd-hint">4</span></button>
+          <div class="toolbar-divider"></div>
+          <button class="tool-btn" data-tool="arrow" title="Arrow (A / 5)"><i class="ti ti-arrow-up-right btn-ico ico-arrow"></i><span class="kbd-hint">5</span></button>
+          <button class="tool-btn" data-tool="line" title="Line (L / 6)"><i class="ti ti-slash btn-ico ico-line"></i><span class="kbd-hint">6</span></button>
+          <button class="tool-btn" data-tool="freedraw" title="Pencil (P / 7)"><i class="ti ti-pencil btn-ico ico-pencil"></i><span class="kbd-hint">7</span></button>
+          <div class="toolbar-divider"></div>
+          <button class="tool-btn" data-tool="text" title="Text (T / 8)"><i class="ti ti-typography btn-ico ico-text"></i><span class="kbd-hint">8</span></button>
+          <button class="tool-btn" data-tool="image" title="Insert Image (I / 9)"><i class="ti ti-photo btn-ico ico-pop"></i><span class="kbd-hint">9</span></button>
+          <button class="tool-btn" data-tool="frame" title="Slide Frame (F)"><i class="ti ti-frame btn-ico ico-pop"></i><span class="kbd-hint">F</span></button>
+          <div class="toolbar-divider"></div>
+          <button id="btnCmdToolbar" class="tool-btn" title="Command Palette (Ctrl+K)"><i class="ti ti-bolt btn-ico ico-bolt"></i><span class="kbd-hint">K</span></button>
+          <button class="tool-btn" data-tool="eraser" title="Eraser (E)"><i class="ti ti-eraser btn-ico ico-eraser"></i><span class="kbd-hint">E</span></button>
+        </div>
+        <button id="btnDockNext" class="dock-scroll-btn next" type="button" title="Scroll tools right" aria-label="Scroll tools right">
+          <i class="ti ti-chevron-right text-sm"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- RIGHT PILL: Style, Theme, Dark Mode, Library, Present (NO Search Button) -->
+    <div class="top-bar-right panel dock-appear px-1.5 py-1.5 flex items-center gap-1.5">
+      <button id="btnToggleProps" class="ui-btn" title="Style & Colors">
+        <i class="ti ti-adjustments-horizontal text-[17px] btn-ico ico-style"></i>
+        <span class="hidden sm:inline font-semibold">Style</span>
+      </button>
+      <button id="btnThemePicker" class="ui-btn" title="Board Themes">
+        <i class="ti ti-palette text-[17px] btn-ico ico-spin"></i>
+        <span id="themeBadge" class="hidden xl:inline font-medium">Studio</span>
+      </button>
+      <button id="btnDarkTop" class="ui-btn icon-only" title="Toggle Dark Mode">
+        <i id="darkIcon" class="ti ti-moon text-[17px] btn-ico ico-spin"></i>
+      </button>
+      <button id="btnLibrary" class="ui-btn" title="Shape Library">
+        <i class="ti ti-layout-grid text-[17px] btn-ico ico-pop"></i>
+        <span class="hidden md:inline font-semibold">Library</span>
+      </button>
+      <button id="btnPresent" class="cta-btn" title="Present Slides">
+        <i class="ti ti-player-play text-[15px] btn-ico ico-pop"></i>
+        <span class="hidden sm:inline">Present</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- VIEWPORT-CLAMPED THEME MENU WITH LIVE MINI-BOARD PREVIEW CARDS -->
+  <div id="themeMenu" class="hidden fixed z-[85] panel-modal p-2 w-[232px] max-w-[calc(100vw-16px)] text-sm">
+    <div class="panel-section-label px-2 pt-1 pb-1.5">Board Themes</div>
+    <div class="flex flex-col gap-0.5">
+      <button class="menu-item theme-opt" data-theme="studio"><span class="theme-swatch-card ts-studio"></span><span>Studio Default</span><i class="ti ti-check theme-check"></i></button>
+      <button class="menu-item theme-opt" data-theme="paper"><span class="theme-swatch-card ts-paper"></span><span>Paper</span><i class="ti ti-check theme-check"></i></button>
+      <button class="menu-item theme-opt" data-theme="blackboard"><span class="theme-swatch-card ts-blackboard"></span><span>Black Board</span><i class="ti ti-check theme-check"></i></button>
+      <button class="menu-item theme-opt" data-theme="greenboard"><span class="theme-swatch-card ts-greenboard"></span><span>Green Board</span><i class="ti ti-check theme-check"></i></button>
+      <button class="menu-item theme-opt" data-theme="mathcopy"><span class="theme-swatch-card ts-mathcopy"></span><span>Math Copy</span><i class="ti ti-check theme-check"></i></button>
+      <button class="menu-item theme-opt" data-theme="whiteboard"><span class="theme-swatch-card ts-whiteboard"></span><span>Shiny White Board</span><i class="ti ti-check theme-check"></i></button>
+    </div>
+  </div>
+
+  <!-- RIGHT-CLICK CONTEXT MENU (OBJECTS & CANVAS) -->
+  <div id="contextMenu" class="hidden fixed z-[90] panel-modal p-1.5 w-[238px] max-w-[calc(100vw-16px)] text-sm" role="menu"></div>
+
+  <!-- STUDIO STYLE & PROPERTIES INSPECTOR -->
+  <aside id="propsPanel" class="chrome-ui panel-modal hidden overflow-y-auto thin-scroll p-3.5 text-xs">
+    <div class="sheet-handle"></div>
+    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+          <i class="ti ti-adjustments-horizontal text-sm"></i>
+        </span>
+        <span class="font-semibold text-[13.5px]">Style &amp; Colors</span>
+      </div>
+      <button id="btnCloseProps" class="ui-btn icon-only ghost !w-7 !h-7" title="Close"><i class="ti ti-x btn-ico"></i></button>
+    </div>
+
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="panel-section-label !mb-0">Stroke / Text</span>
+      <input id="strokePicker" type="color" value="#1e1e1e" class="color-input-well" title="Custom stroke color" />
+    </div>
+    <div id="strokeSwatches" class="grid grid-cols-7 gap-1.5 mb-3.5"></div>
+
+    <div class="flex items-center justify-between mb-1.5">
+      <span class="panel-section-label !mb-0">Background Fill</span>
+      <input id="bgPicker" type="color" value="#a5d8ff" class="color-input-well" title="Custom fill color" />
+    </div>
+    <div id="bgSwatches" class="grid grid-cols-7 gap-1.5 mb-3"></div>
+
+    <div class="mt-3 pt-3 border-t border-[var(--border)] space-y-2.5">
+      <div>
+        <div class="panel-section-label">Stroke Width</div>
+        <div class="seg-track" data-prop="strokeWidth">
+          <button class="seg-btn" data-val="1.5">Thin</button>
+          <button class="seg-btn active" data-val="2.5">Medium</button>
+          <button class="seg-btn" data-val="4.5">Bold</button>
+        </div>
+      </div>
+      <div>
+        <div class="panel-section-label">Stroke Style</div>
+        <div class="seg-track" data-prop="strokeStyle">
+          <button class="seg-btn active" data-val="solid">Solid</button>
+          <button class="seg-btn" data-val="dashed">Dashed</button>
+          <button class="seg-btn" data-val="dotted">Dotted</button>
+        </div>
+      </div>
+      <div>
+        <div class="panel-section-label">Roughness</div>
+        <div class="seg-track" data-prop="roughness">
+          <button class="seg-btn active" data-val="0">Clean</button>
+          <button class="seg-btn" data-val="1">Sketchy</button>
+          <button class="seg-btn" data-val="2">Rough</button>
+        </div>
+      </div>
+      <div class="pt-0.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="panel-section-label !mb-0">Opacity</span>
+          <span id="opacityVal" class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-inset)] border border-[var(--border)]">100%</span>
+        </div>
+        <input id="opacityRange" type="range" min="15" max="100" value="100" class="premium-range" />
+      </div>
+    </div>
+
+    <div class="mt-3 pt-3 border-t border-[var(--border)] space-y-2">
+      <div>
+        <div class="panel-section-label">Font Size</div>
+        <div class="seg-track" data-prop="fontSize">
+          <button class="seg-btn" data-val="16">S</button>
+          <button class="seg-btn active" data-val="22">M</button>
+          <button class="seg-btn" data-val="30">L</button>
+          <button class="seg-btn" data-val="42">XL</button>
+        </div>
+      </div>
+      <div>
+        <div class="panel-section-label">Text &amp; Lists</div>
+        <div class="flex gap-1.5 mb-1.5">
+          <button id="fmtBullet" class="seg-btn-outline" title="Bullet Points">• Bullets</button>
+          <button id="fmtNumber" class="seg-btn-outline" title="Numbered List">1. Numbers</button>
+        </div>
+        <div class="seg-track">
+          <button id="fmtBold" class="seg-btn font-bold" title="Bold">B</button>
+          <button id="fmtItalic" class="seg-btn italic" title="Italic">I</button>
+          <button id="alignLeft" class="seg-btn" title="Align Left"><i class="ti ti-align-left btn-ico"></i></button>
+          <button id="alignCenter" class="seg-btn" title="Align Center"><i class="ti ti-align-center btn-ico"></i></button>
+          <button id="alignRight" class="seg-btn" title="Align Right"><i class="ti ti-align-right btn-ico"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 pt-3 border-t border-[var(--border)]">
+      <div class="panel-section-label">Actions</div>
+      <div class="flex gap-1.5 mb-1.5">
+        <button id="actFront" class="seg-btn-outline" title="Bring to Front">Front</button>
+        <button id="actBack" class="seg-btn-outline" title="Send to Back">Back</button>
+        <button id="actDup" class="seg-btn-outline" title="Duplicate (Ctrl+D)">Dup</button>
+        <button id="actDel" class="seg-btn-outline !text-[var(--danger)] hover:!bg-[var(--danger-soft)]" title="Delete">Del</button>
+      </div>
+      <div class="flex gap-1.5">
+        <button id="actGroup" class="seg-btn-outline" title="Link / Group (Ctrl+G)">Link</button>
+        <button id="actUngroup" class="seg-btn-outline" title="Unlink (Ctrl+Shift+G)">Unlink</button>
+        <button id="actLock" class="seg-btn-outline" title="Lock / Unlock (Ctrl+Shift+L)">Lock</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- SHAPE LIBRARY DRAWER (2-COLUMN VISUAL CARDS) -->
+  <aside id="libraryDrawer" class="chrome-ui panel-modal hidden fixed z-[80] w-[292px] max-w-[calc(100vw-16px)] overflow-y-auto thin-scroll text-sm">
+    <div class="px-3.5 py-3 border-b border-[var(--border)] flex items-center justify-between">
+      <div>
+        <div class="font-semibold text-[13.5px]">Shape Library</div>
+        <div class="text-[11px] text-[var(--text-secondary)]">Click or drag onto canvas</div>
+      </div>
+      <button id="btnCloseLib" class="ui-btn icon-only ghost !w-7 !h-7"><i class="ti ti-x btn-ico"></i></button>
+    </div>
+    <div id="libraryList" class="p-3 grid grid-cols-2 gap-2"></div>
+  </aside>
+
+  <!-- WORKSPACE MENU DRAWER -->
+  <aside id="workspaceDrawer" class="chrome-ui panel-modal hidden fixed z-[80] w-[262px] max-w-[calc(100vw-16px)] p-2">
+    <div class="px-2.5 pt-1.5 pb-2.5 mb-1 border-b border-[var(--border)] flex items-center gap-2.5">
+      <span class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm" style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--accent-glow);">
+        <i class="ti ti-pencil"></i>
+      </span>
+      <div>
+        <div class="font-semibold text-[13.5px] leading-tight">Draw The Plan</div>
+        <div class="text-[10.5px] text-[var(--text-muted)]">Visual Whiteboard Studio</div>
+      </div>
+    </div>
+    <div class="flex flex-col gap-0.5">
+      <button id="menuDemo" class="menu-item"><i class="ti ti-sparkles text-base text-[var(--accent)]"></i><span>Load Demo Diagram</span></button>
+      <button id="menuZen" class="menu-item"><i class="ti ti-focus-2 text-base text-[var(--text-secondary)]"></i><span>Zen Mode</span><span class="kbd-chip">Alt+Z</span></button>
+      <div class="h-px bg-[var(--border)] my-1.5"></div>
+      <div class="panel-section-label px-2.5 pt-0.5 !mb-0.5">Export &amp; Backup</div>
+      <button id="menuExportPng" class="menu-item"><i class="ti ti-photo-down text-base text-[var(--text-secondary)]"></i><span>Export PNG</span></button>
+      <button id="menuExportSvg" class="menu-item"><i class="ti ti-file-vector text-base text-[var(--text-secondary)]"></i><span>Export SVG</span></button>
+      <button id="menuExportJson" class="menu-item"><i class="ti ti-download text-base text-[var(--text-secondary)]"></i><span>Export JSON Backup</span></button>
+      <button id="menuImportJson" class="menu-item"><i class="ti ti-upload text-base text-[var(--text-secondary)]"></i><span>Import JSON</span></button>
+      <div class="h-px bg-[var(--border)] my-1.5"></div>
+      <button id="menuClear" class="menu-item !text-[var(--danger)] hover:!bg-[var(--danger-soft)]"><i class="ti ti-trash text-base"></i><span>New / Clear Canvas</span></button>
+    </div>
+  </aside>
+
+  <!-- BOTTOM-LEFT CONTROLS: ZOOM, UNDO/REDO, MINIMAP & FIT -->
+  <div class="chrome-ui bottom-controls">
+    <div class="panel p-1 flex items-center gap-0.5">
+      <button id="btnZoomOut" class="ui-btn icon-only ghost !w-8 !h-8" title="Zoom Out"><i class="ti ti-minus btn-ico ico-pop"></i></button>
+      <button id="btnZoomReset" class="ui-btn ghost font-mono text-[11.5px] font-semibold !h-8 px-2" title="Reset 100%">100%</button>
+      <button id="btnZoomIn" class="ui-btn icon-only ghost !w-8 !h-8" title="Zoom In"><i class="ti ti-plus btn-ico ico-pop"></i></button>
+    </div>
+    <div class="panel p-1 flex items-center gap-0.5">
+      <button id="btnUndo" class="ui-btn icon-only ghost !w-8 !h-8" title="Undo (Ctrl+Z)"><i class="ti ti-arrow-back-up btn-ico ico-undo"></i></button>
+      <button id="btnRedo" class="ui-btn icon-only ghost !w-8 !h-8" title="Redo (Ctrl+Y)"><i class="ti ti-arrow-forward-up btn-ico ico-redo"></i></button>
+    </div>
+    <div class="panel p-1 flex items-center gap-0.5">
+      <button id="btnMinimapToggle" class="ui-btn icon-only ghost active !w-8 !h-8" title="Toggle Minimap (M)"><i class="ti ti-map btn-ico ico-pop"></i></button>
+      <button id="btnFitScreen" class="ui-btn icon-only ghost !w-8 !h-8" title="Fit to Screen"><i class="ti ti-focus-centered btn-ico ico-pop"></i></button>
+    </div>
+  </div>
+
+  <!-- BOTTOM-RIGHT: LIVE 1:1 MINIMAP -->
+  <aside id="minimapPanel" class="chrome-ui panel">
+    <div class="flex items-center justify-between mb-1.5 px-0.5">
+      <div class="flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Minimap</span>
+      </div>
+      <button id="btnMinimapFit" class="ui-btn !h-6 !rounded-lg px-2 text-[11px] font-semibold" title="Fit all objects">Fit</button>
+    </div>
+    <canvas id="minimapCanvas"></canvas>
+  </aside>
+
+  <!-- SPOTLIGHT COMMAND PALETTE MODAL -->
+  <div id="cmdModal" class="hidden fixed inset-0 z-[95] bg-black/45 backdrop-blur-[6px] flex items-start justify-center pt-[13vh] px-3">
+    <div id="cmdCard" class="panel-modal w-full max-w-[480px] overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border)]">
+        <span class="cmd-ico-pill"><i class="ti ti-bolt"></i></span>
+        <input id="cmdInput" type="text" placeholder="Search commands… (↑/↓ + Enter)" class="flex-1 bg-transparent border-0 outline-none text-[14px] font-medium" />
+        <button id="btnCloseCmd" class="kbd-chip !ml-0 cursor-pointer hover:text-[var(--text-primary)]" title="Close (Esc)">ESC</button>
+      </div>
+      <div id="cmdList" class="max-h-[320px] overflow-y-auto thin-scroll p-2 flex flex-col gap-0.5"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[95] bg-black/45 backdrop-blur-[6px] flex items-center justify-center px-3">
+    <div id="confirmCard" class="panel-modal w-full max-w-[380px] p-5">
+      <div class="flex items-start gap-3 mb-4">
+        <span class="w-9 h-9 rounded-xl bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0 text-lg">
+          <i class="ti ti-trash"></i>
+        </span>
+        <div>
+          <div class="font-semibold text-[15px] mb-1">Clear Canvas &amp; Start New?</div>
+          <div class="text-[12.5px] text-[var(--text-secondary)] leading-relaxed">Unlocked shapes will be removed from the board and the title resets to "Untitled". Locked shapes stay protected.</div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" class="ui-btn">Cancel</button>
+        <button id="btnConfirmOk" class="cta-btn danger-btn">Clear Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING QUICK BAR: LINK / UNLINK / LOCK -->
+  <div id="selectionQuickBar" class="chrome-ui panel hidden fixed bottom-[62px] left-1/2 -translate-x-1/2 z-[35] px-1.5 py-1.5 flex items-center gap-1">
+    <button id="qBtnGroup" class="ui-btn !h-8 !rounded-lg text-xs font-semibold">Link</button>
+    <button id="qBtnUngroup" class="ui-btn hidden !h-8 !rounded-lg text-xs font-semibold">Unlink</button>
+    <div class="toolbar-divider !h-4"></div>
+    <button id="qBtnLock" class="ui-btn !h-8 !rounded-lg text-xs font-semibold">Lock</button>
+  </div>
+
+  <!-- PRESENTATION BAR -->
+  <div id="presentBar" class="panel-modal hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-2.5 py-1.5 flex items-center gap-2">
+    <button id="btnPrevSlide" class="ui-btn icon-only ghost !w-8 !h-8" title="Previous Slide"><i class="ti ti-chevron-left btn-ico"></i></button>
+    <span id="slideCounter" class="font-mono text-xs font-semibold px-2">1 / 1</span>
+    <button id="btnNextSlide" class="ui-btn icon-only ghost !w-8 !h-8" title="Next Slide"><i class="ti ti-chevron-right btn-ico"></i></button>
+    <div class="toolbar-divider !h-4"></div>
+    <button id="btnExitPresent" class="ui-btn !h-8 !rounded-lg text-xs font-semibold !text-[var(--danger)] hover:!bg-[var(--danger-soft)]">Exit (Esc)</button>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-[70px] left-1/2 z-[100] px-4 py-2 rounded-full text-xs font-semibold opacity-0 pointer-events-none max-w-[calc(100vw-24px)] text-center"></div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- MODULAR ES BOOTSTRAPPER -->
+  <script>
+    if (window.location.protocol === 'file:') {
+      window.addEventListener('DOMContentLoaded', function () {
+        var b = document.createElement('div');
+        b.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,16,20,0.72);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif;';
+        b.innerHTML = '<div style="max-width:440px;background:#fff;color:#14161f;border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.35);line-height:1.5;">' +
+          '<div style="font-size:18px;font-weight:700;margin-bottom:8px;">Open via Local Server (Not file://)</div>' +
+          '<p style="font-size:13.5px;color:#4b5563;margin:0 0 14px;">Browsers block ES Modules when <b>index.html</b> is opened directly from File Explorer, so buttons and tools cannot run.</p>' +
+          '<div style="font-size:13px;background:#f4f5f7;border:1px solid #e2e5ea;border-radius:10px;padding:10px 12px;margin-bottom:14px;">' +
+          '<b>Fix:</b> Double-click <code>Start Draw The Plan.bat</code> in this folder, or open <b>http://localhost:8080</b> in Chrome.' +
+          '</div>' +
+          '<a href="http://localhost:8080" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;border-radius:10px;background:linear-gradient(135deg,#635bff,#8b5cf6);color:#fff;font-weight:600;font-size:13px;text-decoration:none;">Open http://localhost:8080</a>' +
+          '</div>';
+        document.body.appendChild(b);
+      });
+    }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

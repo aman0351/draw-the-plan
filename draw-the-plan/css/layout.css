@@ -1,0 +1,304 @@
+/* =========================================================================
+   RESPONSIVE LAYOUT:
+   - >= 1280px: Airy single-row top bar with ALL 13 tools visible
+   - <  1280px: Spacious 2-row layout (Top pills Row 1 + Full Dock Row 2)
+   - <  640px : Trimmed Row 1 + scrollable Dock with fade edges & chevrons
+   - >= 1200px: Show Saved text label
+   - <= 1180px: Hide keyboard shortcut hints
+   ========================================================================= */
+.top-bar-header {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.top-bar-left {
+  order: 1;
+  flex: 0 1 auto;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.top-bar-right {
+  order: 2;
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+
+/* Dedicated full-width centered dock row on < 1280px */
+.top-bar-center {
+  order: 3;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.dock-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.dock-scroll-btn {
+  display: none;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--text-primary);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  z-index: 4;
+}
+.dock-shell.has-overflow-left .dock-scroll-btn.prev,
+.dock-shell.has-overflow-right .dock-scroll-btn.next {
+  display: inline-flex;
+}
+
+#boardTitleInput {
+  font-family: var(--hand-font);
+  letter-spacing: 0.01em;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 2px 7px;
+  font-size: 17px;
+  font-weight: 700;
+  outline: none;
+  width: 124px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+#boardTitleInput:hover { border-color: var(--border); background: var(--surface-inset); }
+#boardTitleInput:focus { border-color: var(--accent); background: var(--surface-subtle); }
+
+#saveStatus {
+  display: none;
+  font-family: var(--sans-font);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+
+/* >= 1200px: Show Saved text label */
+@media (min-width: 1200px) {
+  #saveStatus { display: inline; }
+}
+
+/* <= 1180px: Hide keyboard shortcut hints */
+@media (max-width: 1180px) {
+  .tool-btn .kbd-hint { display: none; }
+}
+
+/* Panels sit cleanly below the 2-row header on < 1280px */
+#propsPanel {
+  position: fixed;
+  top: 118px;
+  left: 12px;
+  z-index: 80;
+  width: 276px;
+  max-height: calc(100vh - 186px);
+}
+
+#libraryDrawer {
+  top: 118px;
+  right: 12px;
+  max-height: calc(100vh - 144px);
+}
+
+#workspaceDrawer {
+  top: 64px;
+  left: 12px;
+}
+
+/* >= 1280px: Single airy horizontal row — ALL 13 tools fit comfortably with zero clipping */
+@media (min-width: 1280px) {
+  .top-bar-header {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .top-bar-left {
+    order: 1;
+    flex: 0 0 auto;
+  }
+  .top-bar-center {
+    order: 2;
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .top-bar-right {
+    order: 3;
+    flex: 0 0 auto;
+  }
+  #boardTitleInput { width: 128px; }
+  #propsPanel {
+    top: 68px;
+    max-height: calc(100vh - 138px);
+  }
+  #libraryDrawer {
+    top: 68px;
+    max-height: calc(100vh - 96px);
+  }
+  #workspaceDrawer {
+    top: 68px;
+  }
+}
+
+/* Minimap (Desktop) */
+#minimapPanel {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  z-index: 30;
+  width: 204px;
+  padding: 9px;
+}
+
+#minimapCanvas {
+  width: 100%;
+  height: 116px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  cursor: pointer;
+  display: block;
+}
+
+/* Bottom-left controls */
+.bottom-controls {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Portrait Phone (< 640px): Strict 2-Row Top Bar, Bottom Sheet Style Panel & Lifted Minimap */
+@media (max-width: 639px) {
+  .top-bar-header {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  .top-bar-left {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  .top-bar-right {
+    flex: 0 0 auto;
+    gap: 3px;
+  }
+
+  #boardTitleInput {
+    width: auto;
+    flex: 1 1 0%;
+    min-width: 0;
+    font-size: 16px;
+    padding: 2px 4px;
+  }
+
+  .top-bar-left .ui-btn,
+  .top-bar-right .ui-btn,
+  .top-bar-right .cta-btn {
+    height: 32px;
+    width: 32px;
+    padding: 0;
+  }
+
+  #propsPanel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 60vh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    z-index: 80;
+  }
+
+  #libraryDrawer {
+    top: 104px;
+    right: 8px;
+    max-height: calc(100vh - 180px);
+  }
+
+  #workspaceDrawer {
+    top: 56px;
+    left: 8px;
+  }
+
+  .bottom-controls {
+    bottom: 10px;
+    left: 8px;
+    gap: 6px;
+  }
+
+  #minimapPanel {
+    right: 0.75rem;
+    bottom: 4.75rem;
+    width: 146px;
+    padding: 7px;
+  }
+
+  #minimapCanvas {
+    height: 92px;
+  }
+}
+
+/* Narrow phone adjustments (<= 360px) */
+@media (max-width: 360px) {
+  .top-bar-header {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    gap: 5px;
+  }
+
+  .top-bar-left,
+  .top-bar-right {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .top-bar-left .ui-btn,
+  .top-bar-right .ui-btn,
+  .top-bar-right .cta-btn {
+    height: 30px;
+    width: 30px;
+    padding: 0;
+  }
+
+  #boardTitleInput {
+    font-size: 15px;
+    padding: 2px 3px;
+  }
+
+  .bottom-controls {
+    gap: 4px;
+  }
+}

@@ -1,0 +1,131 @@
+/* =========================================================================
+   BASE TOKENS, FONTS, 6 BOARD THEMES, DARK MODE & ZEN/PRESENTATION CHROME
+   ========================================================================= */
+:root {
+  --bg-canvas: #f8fafc;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-solid: #ffffff;
+  --surface-subtle: rgba(241, 244, 249, 0.9);
+  --surface-hover: rgba(228, 233, 242, 0.82);
+  --surface-inset: rgba(15, 23, 42, 0.045);
+  --border: rgba(15, 23, 42, 0.095);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --specular: rgba(255, 255, 255, 0.82);
+  --text-primary: #14161f;
+  --text-secondary: #5f6578;
+  --text-muted: #8a91a5;
+  --accent: #635bff;
+  --accent-2: #8b5cf6;
+  --accent-soft: rgba(99, 91, 255, 0.12);
+  --accent-ring: rgba(99, 91, 255, 0.34);
+  --accent-glow: 0 6px 20px rgba(99, 91, 255, 0.32);
+  --danger: #e03131;
+  --danger-soft: rgba(224, 49, 49, 0.1);
+  --success: #10b981;
+  --shadow:
+    0 12px 32px -8px rgba(15, 23, 42, 0.12),
+    0 2px 8px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 var(--specular);
+  --shadow-lg:
+    0 24px 60px -12px rgba(15, 23, 42, 0.22),
+    0 4px 16px -4px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 var(--specular);
+  --shadow-btn:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --ui-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --hand-font: 'Patrick Hand', 'Inter', system-ui, sans-serif;
+  --sans-font: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono-font: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+/* Dark Mode UI Tokens */
+body.dark {
+  --bg-canvas: #0f1014;
+  --surface: rgba(24, 25, 32, 0.82);
+  --surface-solid: #1b1c24;
+  --surface-subtle: rgba(38, 40, 51, 0.88);
+  --surface-hover: rgba(54, 57, 72, 0.86);
+  --surface-inset: rgba(0, 0, 0, 0.34);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --specular: rgba(255, 255, 255, 0.085);
+  --text-primary: #f3f4f8;
+  --text-secondary: #9fa6b8;
+  --text-muted: #70778c;
+  --accent: #7f78ff;
+  --accent-2: #a78bfa;
+  --accent-soft: rgba(127, 120, 255, 0.2);
+  --accent-ring: rgba(127, 120, 255, 0.44);
+  --accent-glow: 0 8px 24px rgba(105, 97, 255, 0.42);
+  --danger-soft: rgba(224, 49, 49, 0.18);
+  --shadow:
+    0 14px 36px -8px rgba(0, 0, 0, 0.56),
+    0 2px 8px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 var(--specular);
+  --shadow-lg:
+    0 28px 68px -12px rgba(0, 0, 0, 0.72),
+    0 6px 20px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 var(--specular);
+  --shadow-btn:
+    0 1px 2px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 6 Board Theme Tokens */
+body[data-board-theme="studio"]     { --bg-canvas: #ffffff; }
+body.dark[data-board-theme="studio"] { --bg-canvas: #121215; }
+body[data-board-theme="paper"]      { --bg-canvas: #fbf7ee; }
+body[data-board-theme="blackboard"] { --bg-canvas: #1a1d21; }
+body[data-board-theme="greenboard"] { --bg-canvas: #1c3b2e; }
+body[data-board-theme="mathcopy"]   { --bg-canvas: #f7fbff; }
+body[data-board-theme="whiteboard"] { --bg-canvas: #f8fafc; }
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--ui-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+input, textarea, button, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+#mainCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  touch-action: none;
+}
+
+.thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 99px;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Zen Mode & Presentation Chrome Hiding */
+body.zen-mode .chrome-ui { display: none !important; }
+body.zen-mode:not(.present-mode) #exitZenBtn { display: inline-flex !important; }
+body.present-mode #mainCanvas { cursor: default; }

@@ -1,0 +1,143 @@
+/* =========================================================================
+   ANIMATIONS: SPRING INDICATOR, BUTTON PHYSICS, ICON KEYFRAMES & ENTRANCES
+   ========================================================================= */
+.ui-btn, .tool-btn, .seg-btn, .seg-btn-outline, .cta-btn, .library-card, .menu-item, .dock-scroll-btn {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease;
+}
+
+#toolIndicator {
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.32, 0.64, 1),
+    width 240ms cubic-bezier(0.34, 1.32, 0.64, 1),
+    opacity 180ms ease;
+}
+
+.swatch {
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), outline-color 150ms ease;
+}
+.swatch:hover {
+  transform: scale(1.16);
+}
+
+.ui-btn:hover:not(:disabled),
+.cta-btn:hover:not(:disabled),
+.library-card:hover,
+.dock-scroll-btn:hover {
+  transform: translateY(-1.5px);
+}
+
+.tool-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ui-btn:active:not(:disabled),
+.tool-btn:active:not(:disabled),
+.seg-btn:active:not(:disabled),
+.seg-btn-outline:active:not(:disabled),
+.cta-btn:active:not(:disabled),
+.library-card:active,
+.dock-scroll-btn:active {
+  transform: translateY(1px) scale(0.94);
+  transition-duration: 120ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes animSavePulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
+    50%      { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.06); }
+  }
+  .save-dot {
+    animation: animSavePulse 2.8s ease-in-out infinite;
+  }
+
+  @keyframes animArrowGlide   { 0%{transform:translate3d(0,0,0)} 45%{transform:translate3d(3px,-3px,0)} 100%{transform:translate3d(0,0,0)} }
+  @keyframes animHandWave     { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-14deg)} 65%{transform:rotate(10deg)} }
+  @keyframes animSoftPop      { 0%{transform:scale(1)} 45%{transform:scale(1.2)} 100%{transform:scale(1)} }
+  @keyframes animDiamondTilt  { 0%,100%{transform:rotate(0) scale(1)} 35%{transform:rotate(-11deg) scale(1.1)} 70%{transform:rotate(9deg) scale(1.04)} }
+  @keyframes animLineSweep    { 0%{transform:translate3d(-2px,1px,0) scaleX(.95)} 50%{transform:translate3d(2px,-1px,0) scaleX(1.14)} 100%{transform:translate3d(0,0,0) scaleX(1)} }
+  @keyframes animPencilWiggle { 0%,100%{transform:rotate(0)} 35%{transform:rotate(-14deg) translate3d(-1px,0,0)} 70%{transform:rotate(10deg) translate3d(1px,0,0)} }
+  @keyframes animTextStamp    { 0%{transform:scale(1) translateY(0)} 40%{transform:scale(1.18) translateY(-1.5px)} 100%{transform:scale(1) translateY(0)} }
+  @keyframes animEraserScrub  { 0%,100%{transform:translate3d(0,0,0)} 30%{transform:translate3d(-3px,0,0)} 70%{transform:translate3d(3px,0,0)} }
+  @keyframes animBoltFlicker  { 0%,100%{transform:scale(1);opacity:1} 35%{transform:scale(1.22) rotate(-10deg);opacity:.8} 70%{transform:scale(1.08) rotate(5deg);opacity:1} }
+  @keyframes animNudgeLeft    { 0%{transform:translate3d(0,0,0)} 45%{transform:translate3d(-4px,0,0)} 100%{transform:translate3d(0,0,0)} }
+  @keyframes animNudgeRight   { 0%{transform:translate3d(0,0,0)} 45%{transform:translate3d(4px,0,0)} 100%{transform:translate3d(0,0,0)} }
+  @keyframes animRotate180    { 0%{transform:rotate(0deg) scale(1)} 55%{transform:rotate(180deg) scale(1.1)} 100%{transform:rotate(180deg) scale(1)} }
+  @keyframes animStyleSway    { 0%,100%{transform:rotate(0)} 35%{transform:rotate(-14deg)} 70%{transform:rotate(10deg)} }
+
+  .is-animating .ico-arrow   { animation: animArrowGlide 480ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-hand    { animation: animHandWave 540ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-pop     { animation: animSoftPop 440ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-diamond { animation: animDiamondTilt 500ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-line    { animation: animLineSweep 480ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-pencil  { animation: animPencilWiggle 520ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-text    { animation: animTextStamp 460ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-eraser  { animation: animEraserScrub 500ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-bolt    { animation: animBoltFlicker 480ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-undo    { animation: animNudgeLeft 450ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-redo    { animation: animNudgeRight 450ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-spin    { animation: animRotate180 540ms cubic-bezier(0.22,1,0.36,1) both; }
+  .is-animating .ico-style   { animation: animStyleSway 500ms cubic-bezier(0.22,1,0.36,1) both; }
+
+  .popover-open {
+    animation: popoverIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: top right;
+  }
+  @keyframes popoverIn {
+    from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .panel-enter {
+    animation: panelSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes panelSlideIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-enter {
+    animation: modalPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes modalPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .dock-appear {
+    animation: dockRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes dockRise {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 639px) {
+    #propsPanel.panel-enter {
+      animation: sheetUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(36px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn, .tool-btn, .seg-btn, .seg-btn-outline, .cta-btn, .swatch, .library-card, .menu-item, #toolIndicator, #toast {
+    transition: none !important;
+  }
+  .popover-open,
+  .panel-enter,
+  .modal-enter,
+  .dock-appear,
+  .save-dot,
+  .is-animating .btn-ico {
+    animation: none !important;
+  }
+}
